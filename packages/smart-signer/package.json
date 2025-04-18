@@ -1,0 +1,42 @@
+{
+  "name": "@hive/smart-signer",
+  "version": "0.1.0",
+  "main": "./components/index.tsx",
+  "types": "./components/index.tsx",
+  "scripts": {
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@hive/ui": "workspace:*",
+    "@hiveio/dhive": "^1.3.0",
+    "@hiveio/wax": "1.27.6-rc7-stable.250314151849",
+    "@hiveio/wax-signers-keychain": "1.27.6-rc7-stable.250314151849",
+    "@hiveio/hb-auth": "0.0.1-stable.241220110655",
+    "@tanstack/react-query": "^4.36.1",
+    "change-case": "^5.4.3",
+    "cors": "^2.8.5",
+    "hive-auth-client": "^0.1.5",
+    "http-errors": "^2.0.0",
+    "iron-session": "^8.0.1",
+    "keychain-sdk": "^0.6.1",
+    "next": "^14.2.5",
+    "oidc-provider": "^8.4.2",
+    "qrcode": "^1.5.3",
+    "react": "^18.3.0",
+    "react-dom": "18.3.0",
+    "react-modal-promise": "^1.0.2",
+    "secure-random": "^1.1.2",
+    "usehooks-ts": "^3.1.0",
+    "zod": "^3.21.4"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.14",
+    "@types/http-errors": "^2.0.4",
+    "@types/node": "^20.10.4",
+    "@types/oidc-provider": "^8.4.2",
+    "@types/qrcode": "^1.5.4",
+    "@types/react": "^18.3.0",
+    "@types/secure-random": "^1.1.3",
+    "typescript": "5.3.3"
+  }
+}
