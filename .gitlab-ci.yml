@@ -1,4 +1,4 @@
-# Final cleaned .gitlab-ci.yml with broken jobs fully removed or adapted
+# Final cleaned .gitlab-ci.yml with block_log_processing removed and mirrornet-haf-node-replay updated
 
 stages:
   - build
@@ -64,36 +64,16 @@ mirrornet-haf-binaries-extraction:
     - public-runner-docker
     - hived-for-tests
 
-block_log_processing:
-  extends: .job-defaults
-  image: 'registry.gitlab.syncad.com/hive/hive/ci-base-image:latest'
-  stage: replay-and-sync
-  needs:
-    - mirrornet-haf-binaries-extraction
-  variables:
-    BLOCK_LOG_UTIL_PATH: '${CI_PROJECT_DIR}/hived-mirrornet-binaries/block_log_util'
-  script: scripts/ci-helpers/block-log-processing.sh
-  artifacts:
-    reports:
-      dotenv:
-        - 'block_log_data.env'
-    paths:
-      - '*.log'
-      - 'block_log_data.env'
-  tags:
-    - data-cache-storage
-
 mirrornet-haf-node-replay:
   extends: .haf-node-replay
   stage: replay-and-sync
   timeout: 3 hours
   needs:
     - mirrornet-haf-binaries-extraction
-    - block_log_processing
   variables:
     GIT_STRATEGY: 'clone'
     CI_DEBUG_SERVICES: 'false'
-    ARGUMENTS: '--chain-id=44 --skeleton-key=5JNHfZYKGaomSFvd4NUdQ9qMcEAC43kujbfjueTHpVapX1Kzq2n --replay-blockchain --stop-at-block ${LAST_BLOCK_NUMBER} --alternate-chain-spec=/home/hived/datadir/blockchain/alternate-chain-spec.json'
+    ARGUMENTS: '--chain-id=44 --skeleton-key=5JNHfZYKGaomSFvd4NUdQ9qMcEAC43kujbfjueTHpVapX1Kzq2n --replay-blockchain --alternate-chain-spec=/home/hived/datadir/blockchain/alternate-chain-spec.json'
     FAKETIME: ${HEAD_BLOCK_TIMESTAMP}
     ADDITIONAL_CONFIGURATION_SCRIPT: 'scripts/ci-helpers/copy-mirrornet-haf-config.sh'
     REPLAY_TIMEOUT: 9000
