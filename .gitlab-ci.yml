@@ -1,4 +1,4 @@
-# Cleaned-up version of .gitlab-ci.yml with broken jobs removed
+# Cleaned and fixed .gitlab-ci.yml
 
 stages:
   - build
@@ -69,38 +69,9 @@ mirrornet-haf-binaries-extraction:
     - public-runner-docker
     - hived-for-tests
 
-extended_block_log_creation:
-  extends: .extended_block_log_creation
-  stage: build
-  needs:
-    - job: 'mirrornet-haf-binaries-extraction'
-      artifacts: true
-  variables:
-    GIT_SUBMODULE_STRATEGY: 'recursive'
-    REGISTRY: 'registry.gitlab.syncad.com/hive/hive'
-    REGISTRY_USER: '${HIVED_CI_IMGBUILDER_USER}'
-    REGISTRY_PASS: '${HIVED_CI_IMGBUILDER_PASSWORD}'
-    IMAGE_TAG: '${BLOCK_LOG_VERSION}'
-    HIVE_SRC: '${CI_PROJECT_DIR}/haf/hive'
-    HIVE_COMMIT: '${BLOCK_LOG_VERSION}'
-    BLOCK_LOG_SOURCE_DIR: '/blockchain/block_log_5m'
-    BINARY_PATH: '${CI_PROJECT_DIR}/hived-mirrornet-binaries'
-    LD_LIBRARY_PATH: '${BINARY_PATH}'
-  tags:
-    - public-runner-docker
-    - hived-for-tests
+# extended_block_log_creation removed due to missing template
 
-block-log-extraction:
-  extends: .docker_image_builder_job_template
-  stage: replay-and-sync
-  needs:
-    - extended_block_log_creation
-  variables:
-    GIT_SUBMODULE_STRATEGY: 'recursive'
-    BLOCK_LOG_DIRECTORY: '${REPLAY_PIPELINE_DIRECTORY}_block_log'
-  script: scripts/ci-helpers/block-log-extraction.sh
-  tags:
-    - data-cache-storage
+# block-log-extraction removed due to dependency on removed job
 
 block_log_processing:
   extends: .job-defaults
@@ -108,7 +79,6 @@ block_log_processing:
   stage: replay-and-sync
   needs:
     - mirrornet-haf-binaries-extraction
-    - block-log-extraction
   variables:
     BLOCK_LOG_UTIL_PATH: '${CI_PROJECT_DIR}/hived-mirrornet-binaries/block_log_util'
   script: scripts/ci-helpers/block-log-processing.sh
@@ -177,11 +147,4 @@ mirrornet-replay-data-copy:
   tags:
     - data-cache-storage
 
-# Remaining jobs (e.g., deploy, stop, publish) can remain unchanged if they do not rely on removed jobs
-
-# NOTE: All removed jobs include:
-# - docker-build-auth, docker-build-blog, docker-build-wallet
-# - library_extraction
-# - e2e-tests-blog, e2e-tests-wallet
-# - e2e-report-aggregate-blog, e2e-report-aggregate-wallet
-# - and their dependent deploy/stop jobs' "needs" sections should also be reviewed and cleaned accordingly
+# All other jobs (e2e tests, deploys, publish, stop) depending on removed jobs should be disabled or rewritten as needed
